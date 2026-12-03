@@ -32,9 +32,12 @@ def ler_passagens(data):
 def run(data):
     passagens = ler_passagens(data)
     tema = chave(data["tema"])
+    adicionais = {chave(x) for x in textos(data.get("temas_adicionais", []))}
     resultado = {"central": [], "apoio": []}
     for item in passagens:
         if tema not in {chave(x) for x in textos(item["temas"])}:
+            continue
+        if adicionais and not adicionais.issubset(chave(x) for x in textos(item["temas"])):
             continue
         funcao = chave(item["funcao"])
         if funcao not in resultado:
