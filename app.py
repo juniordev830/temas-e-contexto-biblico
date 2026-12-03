@@ -20,15 +20,21 @@ def chave(value):
     return "".join(c for c in normalize("NFKD", texto(value).casefold()) if not combining(c))
 
 
-def run(data):
+def ler_passagens(data):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
-    if not isinstance(data["passagens"], list) or any(not isinstance(item, dict) for item in data["passagens"]):
+    passagens = data["passagens"]
+    if not isinstance(passagens, list) or any(not isinstance(item, dict) for item in passagens):
         raise ValueError("O campo passagens deve ser uma lista de objetos.")
+    return passagens
+
+
+def run(data):
+    passagens = ler_passagens(data)
     tema = chave(data["tema"])
     adicionais = {chave(x) for x in textos(data.get("temas_adicionais", []))}
     resultado = {"central": [], "apoio": []}
-    for item in data["passagens"]:
+    for item in passagens:
         if tema not in {chave(x) for x in textos(item["temas"])}:
             continue
         if adicionais and not adicionais.issubset(chave(x) for x in textos(item["temas"])):
@@ -40,6 +46,26 @@ def run(data):
                                   "contexto": texto(item["contexto"])})
     return {"tema": texto(data["tema"]), **resultado,
             "total": sum(len(items) for items in resultado.values())}
+
+
+def catalogo(data):
+    temas = {}
+    for passagem in ler_passagens(data):
+        funcao = chave(passagem["funcao"])
+        if funcao not in ("central", "apoio"):
+            raise ValueError("Classifique a passagem como central ou apoio.")
+        vistos = set()
+        for tema in textos(passagem["temas"]):
+            normalizado = chave(tema)
+            if normalizado in vistos:
+                continue
+            vistos.add(normalizado)
+            item = temas.setdefault(normalizado, {
+                "tema": tema, "central": 0, "apoio": 0, "total": 0,
+            })
+            item[funcao] += 1
+            item["total"] += 1
+    return {"temas": [temas[tema] for tema in sorted(temas)]}
 
 
 import argparse
@@ -69,7 +95,9 @@ MAX_JSON_BYTES = 1_000_000
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
-    parser.add_argument("--csv", action="store_true", help="Exportar as passagens centrais e de apoio em CSV")
+    formatos = parser.add_mutually_exclusive_group()
+    formatos.add_argument("--catalogo", action="store_true", help="Listar todos os temas e suas contagens")
+    formatos.add_argument("--csv", action="store_true", help="Exportar as passagens centrais e de apoio em CSV")
     args = parser.parse_args()
 
     try:
@@ -85,7 +113,7 @@ def main():
             )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data)
+        result = catalogo(data) if args.catalogo else run(data)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:

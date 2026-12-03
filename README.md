@@ -33,6 +33,13 @@ Também é possível encadear a ferramenta com outro comando usando `-` como ent
 cat exemplo.json | python app.py -
 ```
 
+## Catálogo de temas
+
+Use `python app.py exemplo.json --catalogo` para listar todos os temas
+em ordem alfabética, com contagens de passagens centrais, de apoio e totais.
+O modo não exige o campo `tema`. Variações como “oração” e “ORACAO”
+são agrupadas, e cada passagem conta uma vez por tema.
+
 ## Código e roteiro de estudo
 
 Como testar que uma referência de apoio contribui para o tema sem substituir a passagem central? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
