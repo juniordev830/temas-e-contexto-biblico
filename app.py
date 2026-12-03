@@ -25,11 +25,13 @@ def run(data):
         raise ValueError("A entrada deve ser um objeto JSON.")
     if not isinstance(data["passagens"], list) or any(not isinstance(item, dict) for item in data["passagens"]):
         raise ValueError("O campo passagens deve ser uma lista de objetos.")
-    exigidos = {chave(data["tema"])}
-    exigidos.update(chave(item) for item in textos(data.get("temas_adicionais", [])))
+    tema = chave(data["tema"])
+    adicionais = {chave(x) for x in textos(data.get("temas_adicionais", []))}
     resultado = {"central": [], "apoio": []}
     for item in data["passagens"]:
-        if not exigidos.issubset(chave(x) for x in textos(item["temas"])):
+        if tema not in {chave(x) for x in textos(item["temas"])}:
+            continue
+        if adicionais and not adicionais.issubset(chave(x) for x in textos(item["temas"])):
             continue
         funcao = chave(item["funcao"])
         if funcao not in resultado:
