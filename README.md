@@ -17,6 +17,8 @@ python -m unittest -v
 
 Registre referências com os temas e o contexto imediato. Marque a função como `central` ou `apoio`. A busca é exata por tema e aceita diferenças de acentuação e caixa.
 
+Para cruzar temas, acrescente ao objeto JSON um campo opcional como `"temas_adicionais": ["esperança", "perdão"]`. A passagem precisa conter o tema principal e **todos** os adicionais. O filtro vale tanto para JSON quanto para CSV. Omitir o campo ou usar `[]` mantém a busca por um único tema.
+
 ## Fontes e exemplos
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.
