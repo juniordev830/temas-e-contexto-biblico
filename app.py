@@ -35,9 +35,8 @@ def run(data):
     adicionais = {chave(x) for x in textos(data.get("temas_adicionais", []))}
     resultado = {"central": [], "apoio": []}
     for item in passagens:
-        if tema not in {chave(x) for x in textos(item["temas"])}:
-            continue
-        if adicionais and not adicionais.issubset(chave(x) for x in textos(item["temas"])):
+        temas = {chave(x) for x in textos(item["temas"])}
+        if tema not in temas or not adicionais.issubset(temas):
             continue
         funcao = chave(item["funcao"])
         if funcao not in resultado:
@@ -98,7 +97,14 @@ def main():
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--catalogo", action="store_true", help="Listar todos os temas e suas contagens")
     formatos.add_argument("--csv", action="store_true", help="Exportar as passagens centrais e de apoio em CSV")
+    parser.add_argument("--tema", help="Substituir o tema principal da entrada")
+    parser.add_argument(
+        "--com-tema", action="append", metavar="TEMA",
+        help="Substituir os temas adicionais da entrada (pode ser repetido)",
+    )
     args = parser.parse_args()
+    if args.catalogo and (args.tema is not None or args.com_tema is not None):
+        parser.error("--catalogo não pode ser combinado com --tema ou --com-tema")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -113,6 +119,10 @@ def main():
             )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
+        if args.tema is not None:
+            data["tema"] = args.tema
+        if args.com_tema is not None:
+            data["temas_adicionais"] = args.com_tema
         result = catalogo(data) if args.catalogo else run(data)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")

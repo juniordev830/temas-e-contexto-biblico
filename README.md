@@ -19,6 +19,18 @@ Registre referências com os temas e o contexto imediato. Marque a função como
 
 Para cruzar temas, acrescente ao objeto JSON um campo opcional como `"temas_adicionais": ["esperança", "perdão"]`. A passagem precisa conter o tema principal e **todos** os adicionais. O filtro vale tanto para JSON quanto para CSV. Omitir o campo ou usar `[]` mantém a busca por um único tema.
 
+Para experimentar filtros sem editar o arquivo, use `--tema` para escolher
+o tema principal e repita `--com-tema` para exigir outros temas:
+
+```bash
+python app.py exemplo.json --tema "união" --com-tema "oração" --csv
+```
+
+Cada opção substitui apenas seu campo correspondente no JSON. Se usar
+`--com-tema`, a lista informada no comando substitui toda a lista do arquivo.
+Esses filtros também funcionam com `-` como entrada e não se combinam com
+`--catalogo`.
+
 ## Fontes e exemplos
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.

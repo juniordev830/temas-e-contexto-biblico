@@ -55,3 +55,38 @@ class TemasAdicionaisTest(unittest.TestCase):
                 rows = csv.DictReader(io.StringIO(result.stdout), delimiter=";")
                 self.assertIn("referencia", rows.fieldnames)
                 self.assertEqual([row["referencia"] for row in rows], referencias)
+
+    def test_cli_escolhe_tema_sem_exigir_tema_no_arquivo(self):
+        entrada = {"passagens": self.data["passagens"]}
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "app.py"), "-", "--tema", "Esperança"],
+            input=json.dumps(entrada), capture_output=True, encoding="utf-8", check=True,
+        )
+        self.assertEqual(json.loads(result.stdout)["tema"], "Esperança")
+        self.assertEqual(json.loads(result.stdout)["total"], 3)
+
+    def test_cli_substitui_lista_do_json_e_reune_flags_repetidas(self):
+        self.data["temas_adicionais"] = ["inexistente"]
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "app.py"), "-", "--csv",
+             "--com-tema", "ESPERANCA", "--com-tema", "PERDÃO"],
+            input=json.dumps(self.data), capture_output=True, encoding="utf-8", check=True,
+        )
+        rows = csv.DictReader(io.StringIO(result.stdout), delimiter=";")
+        self.assertEqual([row["referencia"] for row in rows], ["João 3:16"])
+
+    def test_cli_rejeita_filtros_com_catalogo_e_temas_vazios(self):
+        for args, mensagem in (
+            (["--catalogo", "--tema", "fé"], "não pode ser combinado"),
+            (["--catalogo", "--com-tema", "fé"], "não pode ser combinado"),
+            (["--tema", " "], "Use texto não vazio"),
+            (["--com-tema", " "], "Use texto não vazio"),
+        ):
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "app.py"), "-", *args],
+                    input=json.dumps(self.data), capture_output=True, encoding="utf-8",
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(mensagem, result.stderr)
+                self.assertEqual(result.stdout, "")
