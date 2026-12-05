@@ -75,10 +75,39 @@ class TemasAdicionaisTest(unittest.TestCase):
         rows = csv.DictReader(io.StringIO(result.stdout), delimiter=";")
         self.assertEqual([row["referencia"] for row in rows], ["João 3:16"])
 
+    def test_cli_papel_filtra_json_sem_mudar_o_formato(self):
+        for papel, referencia, outro in (
+            ("central", "João 3:16", "apoio"),
+            ("apoio", "Hebreus 11:1", "central"),
+        ):
+            with self.subTest(papel=papel):
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "app.py"), "-", "--papel", papel, "--com-tema", "esperanca"],
+                    input=json.dumps(self.data), capture_output=True, encoding="utf-8", check=True,
+                )
+                saida = json.loads(result.stdout)
+                self.assertEqual([p["referencia"] for p in saida[papel]], [referencia])
+                self.assertEqual(saida[outro], [])
+                self.assertEqual(saida["total"], 1)
+
+    def test_cli_papel_csv_combinado_preserva_cabecalho_sem_resultados(self):
+        for papel, referencias in (("central", ["João 3:16"]), ("apoio", [])):
+            with self.subTest(papel=papel):
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "app.py"), "-", "--csv", "--papel", papel, "--com-tema", "perdao"],
+                    input=json.dumps(self.data), capture_output=True, encoding="utf-8", check=True,
+                )
+                rows = csv.DictReader(io.StringIO(result.stdout), delimiter=";")
+                self.assertEqual(rows.fieldnames, ["tema", "papel", "referencia", "contexto"])
+                self.assertEqual([(row["papel"], row["referencia"]) for row in rows],
+                                 [(papel, ref) for ref in referencias])
+
     def test_cli_rejeita_filtros_com_catalogo_e_temas_vazios(self):
         for args, mensagem in (
             (["--catalogo", "--tema", "fé"], "não pode ser combinado"),
             (["--catalogo", "--com-tema", "fé"], "não pode ser combinado"),
+            (["--catalogo", "--papel", "central"], "não pode ser combinado"),
+            (["--papel", "outro"], "invalid choice"),
             (["--tema", " "], "Use texto não vazio"),
             (["--com-tema", " "], "Use texto não vazio"),
         ):

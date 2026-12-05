@@ -28,6 +28,10 @@ python app.py exemplo.json --tema "união" --com-tema "oração" --csv
 
 Cada opção substitui apenas seu campo correspondente no JSON. Se usar
 `--com-tema`, a lista informada no comando substitui toda a lista do arquivo.
+Para exportar só referências centrais, acrescente `--papel central`.
+Use `--papel apoio` para selecionar as referências de apoio. O JSON mantém
+os dois campos, deixa a lista excluída vazia e conta apenas a seleção em
+`total`. O CSV mantém o cabeçalho mesmo quando não houver resultados.
 Esses filtros também funcionam com `-` como entrada e não se combinam com
 `--catalogo`.
 
