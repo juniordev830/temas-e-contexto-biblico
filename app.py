@@ -102,9 +102,13 @@ def main():
         "--com-tema", action="append", metavar="TEMA",
         help="Substituir os temas adicionais da entrada (pode ser repetido)",
     )
+    parser.add_argument(
+        "--papel", choices=("central", "apoio"),
+        help="Mostrar só as passagens centrais ou de apoio",
+    )
     args = parser.parse_args()
-    if args.catalogo and (args.tema is not None or args.com_tema is not None):
-        parser.error("--catalogo não pode ser combinado com --tema ou --com-tema")
+    if args.catalogo and any(valor is not None for valor in (args.tema, args.com_tema, args.papel)):
+        parser.error("--catalogo não pode ser combinado com --tema, --com-tema ou --papel")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -124,6 +128,10 @@ def main():
         if args.com_tema is not None:
             data["temas_adicionais"] = args.com_tema
         result = catalogo(data) if args.catalogo else run(data)
+        if args.papel is not None:
+            outro_papel = "apoio" if args.papel == "central" else "central"
+            result[outro_papel] = []
+            result["total"] = len(result[args.papel])
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
