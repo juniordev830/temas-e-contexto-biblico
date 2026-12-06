@@ -36,3 +36,30 @@ class CatalogoTest(unittest.TestCase):
         self.assertEqual(resultado.returncode, 2)
         self.assertEqual(resultado.stdout, b"")
         self.assertIn(b"central ou apoio", resultado.stderr)
+
+    def test_catalogo_csv_usa_as_mesmas_contagens_e_ordem(self):
+        import csv
+        passagens = [
+            {"temas": ["Oração", "ORACAO", "Fé"], "funcao": "central"},
+            {"temas": ["oração"], "funcao": "apoio"},
+        ]
+        dados = json.dumps({"passagens": passagens}).encode()
+        resultado = subprocess.run([sys.executable, str(APP), "-", "--catalogo-csv"],
+                                   input=dados, capture_output=True, check=False)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        linhas = list(csv.DictReader(resultado.stdout.decode().splitlines(), delimiter=";"))
+        esperado = json.loads(self.executar(passagens).stdout)["temas"]
+        self.assertEqual(linhas, [{k: str(v) for k, v in item.items()} for item in esperado])
+
+    def test_catalogo_csv_vazio_e_sem_filtros(self):
+        def executar(*args):
+            return subprocess.run([sys.executable, str(APP), "-", "--catalogo-csv", *args],
+                                  input=b'{"passagens":[]}', capture_output=True, check=False)
+        vazio = executar()
+        self.assertEqual(vazio.returncode, 0, vazio.stderr)
+        self.assertEqual(vazio.stdout, b'"tema";"central";"apoio";"total"\n')
+        for args in [("--tema", "Fé"), ("--com-tema", "Fé"), ("--papel", "apoio"), ("--csv",)]:
+            with self.subTest(args=args):
+                erro = executar(*args)
+                self.assertEqual(erro.returncode, 2)
+                self.assertEqual(erro.stdout, b"")

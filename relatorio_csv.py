@@ -17,8 +17,18 @@ def linhas(relatorio):
             yield relatorio["tema"], papel, passagem["referencia"], passagem["contexto"]
 
 
-def escrever_csv(relatorio, destino):
+def escrever_linhas(cabecalho, registros, destino):
     escritor = csv.writer(destino, delimiter=";", quoting=csv.QUOTE_ALL, lineterminator="\n")
-    escritor.writerow(('tema', 'papel', 'referencia', 'contexto'))
-    for linha in linhas(relatorio):
+    escritor.writerow(cabecalho)
+    for linha in registros:
         escritor.writerow([celula(valor) for valor in linha])
+
+
+def escrever_csv(relatorio, destino):
+    escrever_linhas(("tema", "papel", "referencia", "contexto"), linhas(relatorio), destino)
+
+
+def escrever_catalogo_csv(relatorio, destino):
+    colunas = ("tema", "central", "apoio", "total")
+    registros = (tuple(item[coluna] for coluna in colunas) for item in relatorio["temas"])
+    escrever_linhas(colunas, registros, destino)

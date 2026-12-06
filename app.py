@@ -70,7 +70,7 @@ def catalogo(data):
 import argparse
 from contextlib import nullcontext
 import sys
-from relatorio_csv import escrever_csv
+from relatorio_csv import escrever_catalogo_csv, escrever_csv
 import json
 from pathlib import Path
 
@@ -96,6 +96,7 @@ def main():
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--catalogo", action="store_true", help="Listar todos os temas e suas contagens")
+    formatos.add_argument("--catalogo-csv", action="store_true", help="Exportar o catálogo de temas em CSV")
     formatos.add_argument("--csv", action="store_true", help="Exportar as passagens centrais e de apoio em CSV")
     parser.add_argument("--tema", help="Substituir o tema principal da entrada")
     parser.add_argument(
@@ -107,8 +108,9 @@ def main():
         help="Mostrar só as passagens centrais ou de apoio",
     )
     args = parser.parse_args()
-    if args.catalogo and any(valor is not None for valor in (args.tema, args.com_tema, args.papel)):
-        parser.error("--catalogo não pode ser combinado com --tema, --com-tema ou --papel")
+    modo_catalogo = args.catalogo or args.catalogo_csv
+    if modo_catalogo and any(valor is not None for valor in (args.tema, args.com_tema, args.papel)):
+        parser.error("--catalogo ou --catalogo-csv não pode ser combinado com --tema, --com-tema ou --papel")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -127,7 +129,7 @@ def main():
             data["tema"] = args.tema
         if args.com_tema is not None:
             data["temas_adicionais"] = args.com_tema
-        result = catalogo(data) if args.catalogo else run(data)
+        result = catalogo(data) if modo_catalogo else run(data)
         if args.papel is not None:
             outro_papel = "apoio" if args.papel == "central" else "central"
             result[outro_papel] = []
@@ -140,6 +142,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:
         escrever_csv(result, sys.stdout)
+    elif args.catalogo_csv:
+        escrever_catalogo_csv(result, sys.stdout)
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
