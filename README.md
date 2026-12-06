@@ -56,6 +56,10 @@ em ordem alfabética, com contagens de passagens centrais, de apoio e totais.
 O modo não exige o campo `tema`. Variações como “oração” e “ORACAO”
 são agrupadas, e cada passagem conta uma vez por tema.
 
+Para levar as contagens do catálogo a uma planilha, use
+`python app.py exemplo.json --catalogo-csv > temas.csv`. É um formato separado
+do CSV de passagens. Veja o [contrato](docs/specs/catalogo-csv.md).
+
 ## Código e roteiro de estudo
 
 Como testar que uma referência de apoio contribui para o tema sem substituir a passagem central? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
