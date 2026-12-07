@@ -29,14 +29,15 @@ def ler_passagens(data):
     return passagens
 
 
-def run(data):
+def run(data, *, sem_temas=()):
     passagens = ler_passagens(data)
     tema = chave(data["tema"])
     adicionais = {chave(x) for x in textos(data.get("temas_adicionais", []))}
+    excluidos = {chave(termo) for termo in sem_temas}
     resultado = {"central": [], "apoio": []}
     for item in passagens:
         temas = {chave(x) for x in textos(item["temas"])}
-        if tema not in temas or not adicionais.issubset(temas):
+        if tema not in temas or not adicionais.issubset(temas) or not excluidos.isdisjoint(temas):
             continue
         funcao = chave(item["funcao"])
         if funcao not in resultado:
@@ -104,6 +105,10 @@ def main():
         help="Substituir os temas adicionais da entrada (pode ser repetido)",
     )
     parser.add_argument(
+        "--sem-tema", action="append", metavar="TEMA",
+        help="Excluir passagens com este tema (pode ser repetido)",
+    )
+    parser.add_argument(
         "--papel", choices=("central", "apoio"),
         help="Mostrar só as passagens centrais ou de apoio",
     )
@@ -111,6 +116,8 @@ def main():
     modo_catalogo = args.catalogo or args.catalogo_csv
     if modo_catalogo and any(valor is not None for valor in (args.tema, args.com_tema, args.papel)):
         parser.error("--catalogo ou --catalogo-csv não pode ser combinado com --tema, --com-tema ou --papel")
+    if modo_catalogo and args.sem_tema is not None:
+        parser.error("--catalogo ou --catalogo-csv não pode ser combinado com --sem-tema")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -129,7 +136,7 @@ def main():
             data["tema"] = args.tema
         if args.com_tema is not None:
             data["temas_adicionais"] = args.com_tema
-        result = catalogo(data) if modo_catalogo else run(data)
+        result = catalogo(data) if modo_catalogo else run(data, sem_temas=args.sem_tema or ())
         if args.papel is not None:
             outro_papel = "apoio" if args.papel == "central" else "central"
             result[outro_papel] = []

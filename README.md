@@ -35,6 +35,13 @@ os dois campos, deixa a lista excluída vazia e conta apenas a seleção em
 Esses filtros também funcionam com `-` como entrada e não se combinam com
 `--catalogo`.
 
+Para tirar referências sobre outro assunto, use `--sem-tema`. Por exemplo:
+`python app.py exemplo.json --tema união --sem-tema oração --csv`.
+Repita a opção para excluir qualquer um dos temas informados. A comparação
+ignora acentos e caixa, e não altera o arquivo. A exclusão se combina com
+os filtros de seleção, mas não com os modos de catálogo.
+Veja os [critérios do filtro](docs/specs/temas-excluidos.md).
+
 ## Fontes e exemplos
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.
