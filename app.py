@@ -20,6 +20,13 @@ def chave(value):
     return "".join(c for c in normalize("NFKD", texto(value).casefold()) if not combining(c))
 
 
+def chave_tema(valor, campo):
+    normalizado = chave(valor)
+    if not normalizado.strip():
+        raise ValueError(f"{campo}: use um tema não vazio após normalização.")
+    return normalizado
+
+
 def ler_passagens(data):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
@@ -31,12 +38,12 @@ def ler_passagens(data):
 
 def run(data, *, sem_temas=()):
     passagens = ler_passagens(data)
-    tema = chave(data["tema"])
-    adicionais = {chave(x) for x in textos(data.get("temas_adicionais", []))}
-    excluidos = {chave(termo) for termo in sem_temas}
+    tema = chave_tema(data["tema"], "tema")
+    adicionais = {chave_tema(x, "temas_adicionais") for x in textos(data.get("temas_adicionais", []))}
+    excluidos = {chave_tema(termo, "--sem-tema") for termo in sem_temas}
     resultado = {"central": [], "apoio": []}
     for item in passagens:
-        temas = {chave(x) for x in textos(item["temas"])}
+        temas = {chave_tema(x, "temas") for x in textos(item["temas"])}
         if tema not in temas or not adicionais.issubset(temas) or not excluidos.isdisjoint(temas):
             continue
         funcao = chave(item["funcao"])
@@ -56,7 +63,7 @@ def catalogo(data):
             raise ValueError("Classifique a passagem como central ou apoio.")
         vistos = set()
         for tema in textos(passagem["temas"]):
-            normalizado = chave(tema)
+            normalizado = chave_tema(tema, "temas")
             if normalizado in vistos:
                 continue
             vistos.add(normalizado)
