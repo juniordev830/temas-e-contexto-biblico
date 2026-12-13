@@ -67,6 +67,11 @@ Para levar as contagens do catálogo a uma planilha, use
 `python app.py exemplo.json --catalogo-csv > temas.csv`. É um formato separado
 do CSV de passagens. Veja o [contrato](docs/specs/catalogo-csv.md).
 
+Para encontrar temas com material para desenvolver, use, por exemplo,
+`python app.py exemplo.json --catalogo --min-passagens 2`.
+O mínimo inclui passagens centrais e de apoio e também funciona com
+`--catalogo-csv`. A ordem alfabética permanece a mesma.
+
 ## Código e roteiro de estudo
 
 Como testar que uma referência de apoio contribui para o tema sem substituir a passagem central? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
