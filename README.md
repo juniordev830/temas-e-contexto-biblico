@@ -6,7 +6,7 @@ Filtre referências temáticas e veja o peso das passagens centrais e de apoio.
 
 ## Rodar
 
-Python 3.10 ou mais recente. Cada execução lê um JSON local e imprime outro JSON no terminal.
+Use Python 3.10 ou mais recente, sem dependências externas. Execute os comandos na raiz do clone; o primeiro imprime em JSON as duas referências de união do exemplo (uma central e uma de apoio).
 
 ```bash
 python app.py exemplo.json
@@ -41,6 +41,19 @@ Repita a opção para excluir qualquer um dos temas informados. A comparação
 ignora acentos e caixa, e não altera o arquivo. A exclusão se combina com
 os filtros de seleção, mas não com os modos de catálogo.
 Veja os [critérios do filtro](docs/specs/temas-excluidos.md).
+
+## Resumo para compartilhar
+
+Use `--resumo` para mostrar apenas quantidades após aplicar os filtros, sem
+imprimir temas, referências ou contextos:
+
+```bash
+python app.py exemplo.json --resumo --com-tema oração
+```
+
+O exemplo retorna `{"central": 0, "apoio": 1, "total": 1}`. Se não houver
+resultados, as três contagens são zero. O resumo é JSON, aceita os filtros
+de busca (inclusive `--papel`) e não combina com CSV ou catálogo.
 
 ## Fontes e exemplos
 

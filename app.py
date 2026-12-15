@@ -110,6 +110,7 @@ def main():
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--catalogo", action="store_true", help="Listar todos os temas e suas contagens")
     formatos.add_argument("--catalogo-csv", action="store_true", help="Exportar o catálogo de temas em CSV")
+    formatos.add_argument("--resumo", action="store_true", help="Mostrar somente contagens da seleção")
     formatos.add_argument("--csv", action="store_true", help="Exportar as passagens centrais e de apoio em CSV")
     parser.add_argument("--tema", help="Substituir o tema principal da entrada")
     parser.add_argument(
@@ -169,6 +170,9 @@ def main():
     elif args.catalogo_csv:
         escrever_catalogo_csv(result, sys.stdout)
     else:
+        if args.resumo:
+            result = {"central": len(result["central"]), "apoio": len(result["apoio"]),
+                      "total": result["total"]}
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
 
