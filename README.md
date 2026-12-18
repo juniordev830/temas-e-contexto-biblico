@@ -4,6 +4,35 @@
 
 Filtre referências temáticas e veja o peso das passagens centrais e de apoio.
 
+## Mapa de arquitetura
+
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
+
+O programa consulta referências cadastradas em um arquivo local. A busca temática separa passagens centrais e de apoio; o catálogo conta referências por tema.
+
+```mermaid
+flowchart TD
+  subgraph APP["Componentes do projeto"]
+    I("Referências de demonstração<br/>exemplo.json")
+    C("CLI, leitura e opções<br/>app.py · main")
+    B("Busca e filtros por tema<br/>app.py · run")
+    T("Catálogo temático<br/>app.py · catalogo")
+    E("Exportação tabular<br/>relatorio_csv.py")
+    J("Resumo ou detalhe JSON<br/>app.py · main")
+    I -->|"fornece referências e contexto"| C
+    C -->|"filtra temas e papéis"| B
+    C -->|"consulta contagens"| T
+    B -->|"exporta as passagens"| E
+    T -->|"exporta o catálogo"| E
+    C -->|"imprime a seleção pedida"| J
+  end
+  classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440;
+  class I,C,B,T,E,J card;
+  style APP fill:#e4e8fb,stroke:#9b8cba,color:#232642;
+```
+
+Código e dados: [`exemplo.json`](exemplo.json) · [`app.py`](app.py) · [`relatorio_csv.py`](relatorio_csv.py).
+
 ## Rodar
 
 Use Python 3.10 ou mais recente, sem dependências externas. Execute os comandos na raiz do clone; o primeiro imprime em JSON as duas referências de união do exemplo (uma central e uma de apoio).
