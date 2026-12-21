@@ -112,7 +112,10 @@ do CSV de passagens. Veja o [contrato](docs/specs/catalogo-csv.md).
 Para encontrar temas com material para desenvolver, use, por exemplo,
 `python app.py exemplo.json --catalogo --min-passagens 2`.
 O mínimo inclui passagens centrais e de apoio e também funciona com
-`--catalogo-csv`. A ordem alfabética permanece a mesma.
+`--catalogo-csv`. Para trazer primeiro os temas com mais passagens,
+acrescente `--ordem-total` em qualquer modo de catálogo, com ou sem mínimo.
+Empates seguem a ordem alfabética normalizada do catálogo, que também
+continua sendo o padrão quando a opção não é usada.
 
 ## Código e roteiro de estudo
 

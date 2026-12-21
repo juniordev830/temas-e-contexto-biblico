@@ -97,3 +97,27 @@ class CatalogoTest(unittest.TestCase):
         self.assertEqual(resultado.returncode, 2)
         self.assertEqual(resultado.stdout, b"")
         self.assertIn(b"--min-passagens", resultado.stderr)
+
+    def test_catalogo_ordena_por_total_com_desempate_alfabetico(self):
+        import csv
+        dados = [
+            {"temas": ["oração", "Graça", "Fé", "Paz"], "funcao": "central"},
+            {"temas": ["ORACAO", "oração", "Paz", "Fé"], "funcao": "apoio"},
+            {"temas": ["oração"], "funcao": "apoio"},
+        ]
+        for formato in ("--catalogo", "--catalogo-csv"):
+            with self.subTest(formato=formato):
+                resultado = self.executar(dados, "--ordem-total", "--min-passagens", "2", formato=formato)
+                self.assertEqual(resultado.returncode, 0, resultado.stderr)
+                if formato == "--catalogo":
+                    linhas = json.loads(resultado.stdout)["temas"]
+                else:
+                    linhas = list(csv.DictReader(resultado.stdout.decode().splitlines(), delimiter=";"))
+                self.assertEqual([(item["tema"], int(item["total"])) for item in linhas],
+                                 [("oração", 3), ("Fé", 2), ("Paz", 2)])
+
+    def test_ordem_total_exige_catalogo(self):
+        resultado = self.executar([], "--ordem-total", formato="--resumo")
+        self.assertEqual(resultado.returncode, 2)
+        self.assertEqual(resultado.stdout, b"")
+        self.assertIn(b"--catalogo", resultado.stderr)

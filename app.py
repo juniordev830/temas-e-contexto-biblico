@@ -59,7 +59,7 @@ def run(data, *, sem_temas=()):
             "total": sum(len(items) for items in resultado.values())}
 
 
-def catalogo(data, *, min_passagens=1):
+def catalogo(data, *, min_passagens=1, ordem_total=False):
     temas = {}
     for passagem in ler_passagens(data):
         funcao = chave(passagem["funcao"])
@@ -76,8 +76,12 @@ def catalogo(data, *, min_passagens=1):
             })
             item[funcao] += 1
             item["total"] += 1
-    return {"temas": [temas[tema] for tema in sorted(temas)
-                      if temas[tema]["total"] >= min_passagens]}
+    selecionados = [tema for tema, item in temas.items() if item["total"] >= min_passagens]
+    if ordem_total:
+        selecionados.sort(key=lambda tema: (-temas[tema]["total"], tema))
+    else:
+        selecionados.sort()
+    return {"temas": [temas[tema] for tema in selecionados]}
 
 
 import argparse
@@ -127,12 +131,16 @@ def main():
     )
     parser.add_argument("--min-passagens", type=int, metavar="N",
                         help="No catálogo, mostrar somente temas com pelo menos N passagens")
+    parser.add_argument("--ordem-total", action="store_true",
+                        help="No catálogo, ordenar do maior para o menor total de passagens")
     args = parser.parse_args()
     modo_catalogo = args.catalogo or args.catalogo_csv
     if modo_catalogo and any(valor is not None for valor in (args.tema, args.com_tema, args.papel)):
         parser.error("--catalogo ou --catalogo-csv não pode ser combinado com --tema, --com-tema ou --papel")
     if args.min_passagens is not None and (not modo_catalogo or args.min_passagens < 1):
         parser.error("--min-passagens exige um inteiro positivo e --catalogo ou --catalogo-csv")
+    if args.ordem_total and not modo_catalogo:
+        parser.error("--ordem-total exige --catalogo ou --catalogo-csv")
     if modo_catalogo and args.sem_tema is not None:
         parser.error("--catalogo ou --catalogo-csv não pode ser combinado com --sem-tema")
 
@@ -153,7 +161,7 @@ def main():
             data["tema"] = args.tema
         if args.com_tema is not None:
             data["temas_adicionais"] = args.com_tema
-        result = (catalogo(data, min_passagens=args.min_passagens or 1)
+        result = (catalogo(data, min_passagens=args.min_passagens or 1, ordem_total=args.ordem_total)
                   if modo_catalogo else run(data, sem_temas=args.sem_tema or ()))
         if args.papel is not None:
             outro_papel = "apoio" if args.papel == "central" else "central"
