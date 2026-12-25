@@ -11,6 +11,9 @@ def texto(value):
         value.encode("utf-8")
     except UnicodeEncodeError:
         raise ValueError("O texto contém um caractere Unicode incompleto.") from None
+    value = value.replace("\r\n", "\n")
+    if any((ord(c) < 32 or 127 <= ord(c) <= 159) and c not in "\n\t" for c in value):
+        raise ValueError("O texto contém caracteres de controle inválidos.")
     return value.strip()
 
 
@@ -87,6 +90,8 @@ def catalogo(data, *, min_passagens=1, ordem_total=False):
 import argparse
 from contextlib import nullcontext
 import sys
+import os
+import stat
 from relatorio_csv import escrever_catalogo_csv, escrever_csv
 import json
 from pathlib import Path
@@ -96,7 +101,7 @@ def objeto_sem_campos_repetidos(pares):
     objeto = {}
     for chave, valor in pares:
         if chave in objeto:
-            raise ValueError(f"Campo JSON repetido: {chave!r}.")
+            raise ValueError("Campo JSON repetido.")
         objeto[chave] = valor
     return objeto
 
@@ -106,6 +111,21 @@ def rejeitar_constante_json(constante):
 
 
 MAX_JSON_BYTES = 1_000_000
+
+
+def abrir_arquivo_regular(path):
+    """Recusa arquivos especiais antes de ler; verifica novamente após abrir."""
+    if not stat.S_ISREG(path.lstat().st_mode):
+        raise ValueError("Use um arquivo regular de entrada.")
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    fd = os.open(path, flags)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError("Use um arquivo regular de entrada.")
+        return os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
 
 
 def main():
@@ -145,7 +165,7 @@ def main():
         parser.error("--catalogo ou --catalogo-csv não pode ser combinado com --sem-tema")
 
     try:
-        entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
+        entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else abrir_arquivo_regular(Path(args.entrada))
         with entrada as source:
             raw = source.read(MAX_JSON_BYTES + 1)
         if len(raw) > MAX_JSON_BYTES:
@@ -169,7 +189,9 @@ def main():
             result["total"] = len(result[args.papel])
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
-    except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
+    except OSError:
+        parser.exit(2, "Não foi possível ler o arquivo de entrada.\n")
+    except (KeyError, TypeError, ValueError, UnicodeError) as exc:
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
