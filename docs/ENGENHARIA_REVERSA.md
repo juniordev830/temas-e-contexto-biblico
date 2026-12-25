@@ -6,12 +6,14 @@ Consulta de referências temáticas por relevância e contexto. Em app.py, run e
 
 **Tecnologias identificadas** · Python.
 
-**Revisão de referência** · `583f50e8a7f4`.
+**Revisão de referência** · versão 0.1.0.
 
 ```mermaid
 flowchart TD
-    Input["Arquivo JSON"] --> CLI["app.py · main"]
+    Input["Arquivo JSON"] --> CLI["app.py · main, entrada regular limitada"]
     CLI --> Rules["app.py · run"]
+    CLI --> Catálogo["app.py · catalogo"]
+    Catálogo --> Standard
     Rules --> Standard["Resultado da análise"]
     Standard --> CSV["relatorio_csv.py"]
 ```
@@ -35,8 +37,8 @@ Como testar que uma referência de apoio contribui para o tema sem substituir a 
 
 ## Testes versionados
 
-Arquivos para começar a leitura dos cenários de teste: [test_app.py](../test_app.py), [test_json_size_limit.py](../test_json_size_limit.py), [test_saida_csv.py](../test_saida_csv.py), [test_stdin.py](../test_stdin.py), [test_validation.py](../test_validation.py).
+Arquivos para começar a leitura dos cenários de teste: [test_app.py](../test_app.py), [test_json_size_limit.py](../test_json_size_limit.py), [test_saida_csv.py](../test_saida_csv.py), [test_stdin.py](../test_stdin.py), [test_validation.py](../test_validation.py), [test_integridade.py](../test_integridade.py).
 
-Os comandos e versões de runtime usados no CI ficam em [.github/workflows/testes.yml](../.github/workflows/testes.yml).
+Os comandos e versões de runtime usados no CI ficam em [.github/workflows/testes.yml](../.github/workflows/testes.yml), incluindo [a verificação do pacote](../tools/verify_source.py).
 
 [Voltar ao README](../README.md).

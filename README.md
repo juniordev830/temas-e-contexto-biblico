@@ -2,7 +2,7 @@
 
 **Navegação** · [Rodar](#rodar) · [Uso](#uso) · [Fontes e exemplos](#fontes-e-exemplos) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
 
-Filtre referências temáticas e veja o peso das passagens centrais e de apoio.
+Versão **0.1.0** — filtre referências temáticas e veja o peso das passagens centrais e de apoio.
 
 ## Mapa de arquitetura
 
@@ -14,10 +14,10 @@ O programa consulta referências cadastradas em um arquivo local. A busca temát
 flowchart TD
   subgraph APP["Componentes do projeto"]
     I("Referências de demonstração<br/>exemplo.json")
-    C("CLI, leitura e opções<br/>app.py · main")
+    C("CLI, leitura limitada e validação<br/>app.py · main")
     B("Busca e filtros por tema<br/>app.py · run")
     T("Catálogo temático<br/>app.py · catalogo")
-    E("Exportação tabular<br/>relatorio_csv.py")
+    E("Exportação tabular protegida<br/>relatorio_csv.py")
     J("Resumo ou detalhe JSON<br/>app.py · main")
     I -->|"fornece referências e contexto"| C
     C -->|"filtra temas e papéis"| B
@@ -122,3 +122,49 @@ continua sendo o padrão quando a opção não é usada.
 Como testar que uma referência de apoio contribui para o tema sem substituir a passagem central? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
+
+## Integridade, privacidade e distribuição
+
+A entrada aceita JSON UTF-8 com até 1.000.000 de bytes (inclusive), por
+arquivo regular ou stdin. Arquivos especiais e links simbólicos finais
+são recusados; a leitura verifica novamente o tipo após abertura. Use
+diretórios privados de confiança: não há garantia contra substituição
+hostil de diretórios ancestrais. Chaves JSON repetidas e falhas de abertura
+são reportadas sem incluir chaves ou caminhos fornecidos. Os campos
+textuais validam Unicode, recusam controles C0/C1 (exceto LF e tabulação)
+e normalizam CRLF em LF. O CSV neutraliza marcadores de fórmula também
+após BOM e espaços Unicode, inclusive variantes de largura inteira;
+importadores variam, portanto importe campos não confiáveis como texto.
+
+O programa é local, somente leitura e não publica resultados nem consulta
+fontes externas. Para obter saída sem contexto pessoal use o resumo,
+mantenha arquivos em diretórios privados e escolha um novo destino ao
+redirecionar a saída no terminal. Não há criptografia ou sanitização HTML.
+
+Com Python 3.10+:
+
+```bash
+python tools/package_source.py
+python tools/verify_source.py
+python tools/benchmark.py
+```
+
+O ZIP contém apenas fontes, documentação, testes e exemplos existentes
+explicitamente listados. O verificador compara duas gerações, confirma
+a integridade e executa a suíte e comandos reais na extração temporária.
+Destinos existentes não são sobrescritos. Para reverter, execute o
+commit anterior em outro checkout, preservando as entradas originais.
+
+Medição local de domínio em Python 3.12.16, Linux, dados sintéticos,
+uma execução de aquecimento e mediana de três medições (ms), sem I/O:
+
+| Referências | Seleção | Catálogo |
+|---:|---:|---:|
+| 10 | 0,091 | 0,069 |
+| 1.000 | 9,119 | 6,974 |
+| 5.000 | 44,080 | 35,357 |
+
+Não é um teste de carga ou garantia de desempenho. Não há licença
+autoral declarada, portanto o pacote é destinado à validação privada
+pelo mantenedor, não à redistribuição comercial. Consulte o
+[histórico](CHANGELOG.md).
